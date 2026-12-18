@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1D3A">
+  <title>Log in · Brocamp Campus</title>
+  <style>
+    :root {
+      --midnight: #0B1D3A;
+      --frost: #EAF4FF;
+      --gold: #E0A526;
+      --berry: #9B1B4B;
+      --muted: #516583;
+      font: 100%/1.5 "Segoe UI", system-ui, sans-serif;
+      color: var(--midnight);
+      background: var(--frost);
+    }
+
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    svg { display: block; }
+    input, button { font: inherit; }
+    a { color: var(--berry); font-weight: 600; text-underline-offset: 4px; }
+    a:not(:hover) { text-decoration: none; }
+    :is(a, button):focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 54fr 46fr;
+      min-height: 100svh;
+    }
+
+    .night {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 49% at 63% 61%, #94bbe7, transparent 89%),
+        linear-gradient(#071732, #112d60 32%, #437bb6 59%, #97c1ee);
+    }
+    .night > svg { position: absolute; }
+    .sky, .flight, .lights { width: 100%; }
+    .sky { height: 68%; }
+    .flight { height: 40%; top: 10%; }
+    .village {
+      top: 36.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max(100%, 63vh);
+      height: clamp(63.5%, 34.5vw, 70%);
+    }
+
+    .lights {
+      top: 0;
+      height: min(18%, 11vw);
+      color: #6682a7;
+      --glass: #274264;
+      --shine: #95b8dc;
+      --lit: 0;
+    }
+    .wire { fill: none; stroke: #050f23; stroke-width: 3; }
+    main:has(#phone:valid) .phone-lights {
+      color: #ffdc79;
+      --glass: #fff4ba;
+      --shine: #fff;
+      --lit: 1;
+    }
+    main:has(#password:valid) .password-lights {
+      color: #ff5378;
+      --glass: #ffb2ae;
+      --shine: #fff;
+      --lit: 1;
+      --spill: url(#rose);
+    }
+    .bulb { transition: fill .3s, color .3s; }
+    .halo { opacity: var(--lit); transition: opacity .35s; }
+
+    .snow { position: absolute; inset: 0; pointer-events: none; }
+    .snow i {
+      position: absolute;
+      width: calc(100% + 60px);
+      left: -30px;
+      top: -100%;
+      height: 200%;
+      background-size: 230px 50%;
+      background-image:
+        radial-gradient(circle at 9% 7%, #fff 1px, transparent 2px),
+        radial-gradient(circle at 22% 37%, #dcecff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 90% 43%, #fff 1px, transparent 2px),
+        radial-gradient(circle at 74% 11%, #fff 1px, transparent 1.8px),
+        radial-gradient(circle at 40% 16%, #fff 1px, transparent 2.2px),
+        radial-gradient(circle at 95% 77%, #eefaff 1.7px, transparent 3px),
+        radial-gradient(circle at 51% 88%, white 1px, transparent 1.7px),
+        radial-gradient(circle at 34% 64%, white 1px, transparent 2px),
+        radial-gradient(circle at 66% 57%, #fff 1px, transparent 2px);
+      opacity: .65;
+      animation: fall 21s -11s linear infinite;
+    }
+    .snow i:nth-child(2) {
+      background-size: 353px 50%;
+      opacity: .92;
+      animation-duration: 14s;
+      animation-delay: -4s;
+    }
+    .snow i:last-child {
+      background-size: 470px 50%;
+      filter: blur(1px);
+      animation-duration: 10s;
+      animation-delay: -7s;
+    }
+    @keyframes fall {
+      0% { transform: translate(-23px, 0); }
+      25% { transform: translate(17px, 12.5%); }
+      50% { transform: translate(-7px, 25%); }
+      75% { transform: translate(24px, 37.5%); }
+      100% { transform: translate(-23px, 50%); }
+    }
+    main:has(input:focus) .snow i { animation-play-state: paused; }
+    .twinkle { animation: twinkle 3.5s ease-in-out alternate infinite; }
+    @keyframes twinkle { to { opacity: .48; } }
+
+    .portal {
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      display: grid;
+      place-items: center;
+      padding: 56px clamp(36px, 6vw, 112px);
+      background:
+        radial-gradient(ellipse at 45% 46%, #fcfdff 2%, transparent 76%),
+        var(--frost);
+    }
+    .crystal { position: absolute; z-index: -1; color: #b8d3ed; opacity: .54; }
+    .crystal.top { width: 41%; right: -13%; top: -6%; transform: rotate(14deg); }
+    .crystal.bottom { width: 33%; left: -12%; bottom: -6%; transform: rotate(-16deg); }
+    #login { width: min(100%, 430px); min-width: 0; }
+    .brand { width: 176px; margin: 0 0 44px -15px; }
+    h1 {
+      position: relative;
+      width: fit-content;
+      font: 400 clamp(3.25rem, 4.85vw, 4.375rem)/.98 "Monotype Corsiva", "Apple Chancery", "Brush Script MT", cursive;
+      -webkit-text-stroke: .012em;
+    }
+    h1 svg { position: absolute; width: .55em; top: -.04em; right: -.62em; }
+    .intro { color: var(--muted); font-size: 1.0625rem; margin: 10px 0 36px; }
+    .intro strong { color: var(--midnight); font-weight: 600; }
+    label { display: block; cursor: text; }
+    .label { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: 9px; }
+    .control {
+      display: flex;
+      align-items: center;
+      height: 58px;
+      padding-inline: 18px;
+      border: 1px solid #c5d5e6;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 7px #19386406;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .control:hover { border-color: #93acc9; }
+    .control:focus-within {
+      border-color: #365d91;
+      box-shadow: 0 0 0 4px #214d8314;
+    }
+    form svg {
+      width: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .control svg {
+      height: 21px;
+      color: var(--muted);
+      flex: none;
+      stroke-width: 1.7;
+    }
+    #prefix {
+      padding: 0 15px 0 10px;
+      border-right: 1px solid #d7e1ec;
+      font-weight: 600;
+    }
+    input {
+      color: var(--midnight);
+      caret-color: var(--berry);
+      height: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0 0 0 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    input::placeholder { color: #63738a; opacity: 1; }
+    .control::after {
+      content: "";
+      display: none;
+      width: 6px;
+      height: 12px;
+      border: solid #986709;
+      border-width: 0 2px 2px 0;
+      margin: 0 3px 3px 9px;
+      transform: rotate(45deg);
+    }
+    .control:has(input:valid)::after { display: block; }
+
+    .feedback {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      min-height: 30px;
+      padding-top: 6px;
+      font-size: .875rem;
+    }
+    .feedback a { margin-left: auto; padding-block: 3px; }
+    .error { color: var(--berry); display: none; font-size: .84375rem; }
+    label:has(input:invalid:not(:placeholder-shown)) {
+      .control { border-color: var(--berry); }
+      & + .feedback .error { display: block; }
+    }
+
+    .action {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 56px;
+      margin-top: 26px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--berry);
+      color: white;
+      font-weight: 650;
+      font-size: 1.0625rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px #9b1b4b26;
+      transition: background .25s, box-shadow .25s, transform .2s;
+    }
+    .action svg { stroke-width: 2; transition: transform .2s; }
+    .action:hover { background: #83123c; }
+    .action:active { transform: translateY(1px); }
+    form:valid .action:hover svg { transform: translateX(4px); }
+    form:invalid .action {
+      cursor: not-allowed;
+      background: #bdcce0;
+      color: #3f536d;
+      box-shadow: none;
+      transform: none;
+    }
+    @property --pick {
+      syntax: "<integer>";
+      inherits: true;
+      initial-value: 0;
+    }
+    .presents {
+      margin-top: 39px;
+      animation: shuffle 535ms steps(5) infinite;
+      animation-delay: random(-535ms, 0ms);
+    }
+    @keyframes shuffle { to { --pick: 5; } }
+    .presents:has(dialog[open]) { animation-play-state: paused; }
+    .unwrap, .close {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: var(--berry);
+    }
+    .unwrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin-inline: auto;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .unwrap:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .flourish { width: 58px; color: var(--gold); }
+    .flourish:last-child { transform: scaleX(-1); }
+    .parcel { width: 33px; overflow: visible; }
+    .unwrap:hover .parcel { transform: rotate(-9deg); }
+    .lid, .parcel { transition: transform .25s; }
+    .unwrap:hover .lid { transform: translateY(-5px); }
+
+    .presents dialog {
+      padding: 42px 18px 34px;
+      width: min(385px, 90vw);
+      border: 1px solid white;
+      border-radius: 26px;
+      text-align: center;
+      color: var(--midnight);
+      background: radial-gradient(circle, white 25%, var(--frost));
+      box-shadow: 0 16px 60px #0518354d;
+    }
+    .presents dialog::backdrop {
+      background: #05142caa;
+      backdrop-filter: blur(5px);
+    }
+    .close {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.625rem;
+      border-radius: 50%;
+      color: var(--muted);
+    }
+    .close:hover { color: var(--berry); }
+    .close:focus-visible { outline-offset: -6px; }
+    .presents h2 { color: var(--berry); font: italic 1.75rem Georgia, serif; }
+    .unboxed { animation: pop .55s 60ms ease-out backwards; }
+    .prize { display: none; margin: 0; }
+    @container style(--pick: 0) { .prize:nth-of-type(1) { display: block; } }
+    @container style(--pick: 1) { .prize:nth-of-type(2) { display: block; } }
+    @container style(--pick: 2) { .prize:nth-of-type(3) { display: block; } }
+    @container style(--pick: 3) { .prize:nth-of-type(4) { display: block; } }
+    @container style(--pick: 4) { .prize:nth-of-type(5) { display: block; } }
+    .prize svg {
+      width: min(100%, 245px);
+      margin: 8px auto;
+    }
+    @keyframes pop {
+      0% { transform: translateY(40px) scale(.07) rotate(-20deg); opacity: 0; }
+      65% { transform: translateY(-5px) scale(1.08) rotate(4deg); }
+      85% { transform: scale(.97) rotate(-2deg); }
+    }
+    figcaption { color: var(--muted); font-size: .9375rem; }
+    figcaption strong { display: block; color: var(--midnight); font-size: 1.375rem; margin-bottom: 5px; }
+    .notice { outline: none; }
+    .notice:not(:target), #login:has(.notice:target) .entry { display: none; }
+    .notice h2 { font: bold 2.5rem/1.15 Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+    .notice p { color: var(--muted); margin-top: 20px; }
+
+    @media (min-width: 901px) and (max-height: 780px) {
+      .portal { padding-block: 34px; }
+      .brand { margin-bottom: 30px; }
+      .intro { margin-bottom: 28px; }
+      .presents { margin-top: 22px; }
+    }
+    @media (min-width: 901px) and (max-width: 1140px) {
+      .portal { padding-inline: 4vw; }
+    }
+    @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+      main { grid-template-columns: 100%; grid-template-rows: auto 1fr; }
+      .night { height: clamp(232px, 66vw, max(47svh, 260px)); }
+      .village { width: 100%; height: 83%; top: 31.5%; }
+      .marker { display: none; }
+      .flight { height: 49%; top: 6%; }
+      .lights { height: 17%; }
+      #lamp { transform: scaleY(1.35); }
+      .portal {
+        padding: 24px max(24px, 6vw) 30px;
+        border-radius: 26px 26px 0 0;
+        margin-top: -24px;
+      }
+      .crystal.top { width: 155px; right: -38px; top: -18px; }
+      .crystal.bottom { width: 130px; left: -46px; bottom: -40px; }
+      .brand { width: 138px; margin: 0 0 22px -12px; }
+      h1 { font-size: clamp(2.5rem, 12.8vw, 3.875rem); }
+      .notice h2 { font-size: clamp(2rem, 9vw, 2.75rem); }
+      .intro { font-size: .9375rem; margin: 6px 0 23px; }
+      .label { font-size: .875rem; margin-bottom: 6px; }
+      .control { height: 53px; padding-inline: 14px; }
+      #prefix { padding: 0 11px 0 8px; }
+      input { padding-left: 11px; font-size: 1rem; }
+      .feedback { min-height: 28px; padding-top: 4px; font-size: .84375rem; }
+      .error { font-size: .8125rem; }
+      .action { margin-top: 18px; min-height: 52px; }
+      .presents { margin-top: 19px; }
+      .unwrap { font-size: .9375rem; gap: 7px; }
+      .flourish { width: 40px; }
+    }
+    @media (max-width: 480px) and (max-height: 780px) {
+      .night { height: clamp(189px, 30svh, 234px); }
+      .portal { padding-block: 16px; margin-top: -19px; }
+      .brand { width: 128px; margin-bottom: 14px; }
+      h1 { line-height: .85; }
+      .intro { margin-bottom: 15px; }
+      .presents { margin-top: 6px; }
+      .portal { padding-bottom: 7px; }
+      .action { margin-top: 12px; }
+      .control { height: 50px; }
+    }
+    @media (max-width: 354px) {
+      .portal { padding-inline: 16px; }
+      .intro, input::placeholder { font-size: .875rem; }
+      .control { padding-inline: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snow i, .twinkle { animation: none; }
+      .unboxed { animation-duration: 0s; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="night" aria-hidden="true">
+      <svg class="sky">
+        <defs>
+          <path id="spark" d="M0-13C1-4 3-1 10 0C3 1 1 4 0 13C-1 4-3 1-10 0C-3-1-1-4 0-13"/>
+          <radialGradient id="aura">
+            <stop stop-color="#ffdc89" stop-opacity=".95"/>
+            <stop offset=".36" stop-color="#ffbf62" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ffaf58" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="stars" width="273" height="234" patternUnits="userSpaceOnUse">
+            <g fill="#fff">
+              <circle cx="11" cy="33" r=".8"/><circle cx="26" cy="182" r="1"/>
+              <circle cx="194" cy="96" r="1"/><circle cx="88" cy="132" r="1.4"/>
+              <circle cx="132" cy="26" r=".7"/><circle cx="247" cy="62" r=".9"/>
+              <circle cx="146" cy="63" r="1.1"/><circle cx="208" cy="150" r=".5"/>
+              <circle cx="204" cy="194" r="1.25"/><circle cx="98" cy="210" r=".8"/>
+              <circle cx="241" cy="123" r=".5"/><circle cx="170" cy="164" r=".9"/>
+              <circle cx="20" cy="133" r=".5"/><circle cx="69" cy="66" r=".75"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#stars)" opacity=".73"/>
+      </svg>
+
+      <svg class="flight" viewBox="0 0 800 360" overflow="visible">
+        <defs>
+          <radialGradient id="moonlight">
+            <stop stop-color="#fff2c3" stop-opacity=".62"/>
+            <stop offset=".43" stop-color="#ffdc89" stop-opacity=".42"/>
+            <stop offset=".58" stop-color="#ffe7af" stop-opacity=".15"/>
+            <stop offset="1" stop-color="#ffefb1" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="moon" x2=".38" y2="1">
+            <stop stop-color="#fffef0"/><stop offset=".65" stop-color="#ffefbc"/>
+            <stop offset="1" stop-color="#ffd886"/>
+          </linearGradient>
+          <linearGradient id="trail">
+            <stop stop-color="#ffd589" stop-opacity="0"/>
+            <stop offset="1" stop-color="#fff1ae"/>
+          </linearGradient>
+          <g id="deer" fill="currentColor">
+            <path d="M6 44Q0 43-2 34Q5 37 11 38C27 27 46 39 58 28Q63 25 70 11L65 4Q72 3 76 7Q82 3 87 9L98 12Q99 17 93 19L81 19C76 28 82 48 61 52Q45 57 33 53Q18 61 6 44Z"/>
+            <path d="M14 45Q4 55-8 55L-24 69L-26 75L-20 74L-18 70L-5 62L12 62L25 51
+                     M26 49L17 65L0 77L-2 83L5 81L6 78L24 70L38 49
+                     M58 49L80 51L92 68L91 74L86 71L86 67L76 59L58 62L49 52
+                     M60 42L90 39L110 46L113 52L106 51L103 48L89 46L68 53Z"/>
+            <path d="M79 9Q69-7 53-6L42-12M62-5Q55-10 55-18M69-4L68-15M81 9Q76-6 84-19M79-6L76-16M81-9L91-16M52-6L45-5"
+                  stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M68 18L78 24" fill="none" stroke="#bb3555" stroke-width="4"/>
+            <circle cx="77" cy="25" r="2" fill="#ffcf5d"/>
+          </g>
+          <g id="sleigh" fill="currentColor">
+            <path d="M14 72C-3 54 10 33 32 26L25 15Q29 17 35 13L43 15L39 25Q59 32 57 58Z"/>
+            <path d="M46 66Q39 46 61 29Q49 23 58 11L77 10L83 17Q92 19 84 23Q90 32 85 37L80 35L79 43Q84 43 100 34Q106 25 111 31Q115 37 107 41L86 55L95 71Z"/>
+            <path d="M54 17Q51 4 39 10C47-6 76-11 80 13Q67 12 54 17"/>
+            <circle cx="37" cy="11" r="4.5"/>
+            <path d="M55 13Q67 8 79 11" stroke="#da5962" fill="none" stroke-width="2.5"/>
+            <path d="M3 60Q-4 49 7 47Q3 54 13 54H39C56 54 54 68 72 68H106Q120 68 114 56Q128 57 123 71Q116 87 93 87H35Q14 87 3 60"/>
+            <path d="M3 96H112Q134 96 133 81Q132 76 127 78M25 96L40 84M102 96L91 85"
+                  stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/>
+            <path d="M16 59H37Q44 59 51 66M67 74H105" fill="none" stroke="#eeba61" stroke-width="2"/>
+          </g>
+        </defs>
+        <circle cx="462" cy="173" r="263" fill="url(#moonlight)"/>
+        <circle cx="462" cy="173" r="107" fill="url(#moon)" stroke="#fff6d3" stroke-width="2"/>
+        <g fill="#e3ad60" opacity=".14">
+          <circle cx="424" cy="109" r="15"/><circle cx="448" cy="96" r="6"/>
+          <circle cx="511" cy="225" r="21"/><circle cx="483" cy="240" r="9"/>
+          <circle cx="449" cy="253" r="7"/><circle cx="528" cy="136" r="10"/>
+        </g>
+        <g fill="#ffdf83">
+          <use href="#spark" transform="translate(127 113) scale(.9)"/>
+          <use href="#spark" transform="translate(257 77) scale(.45)"/>
+          <use href="#spark" transform="translate(705 202) scale(.74)"/>
+          <use href="#spark" transform="translate(593 38) scale(.52)"/>
+          <use href="#spark" transform="translate(333 299) scale(.5)"/>
+          <g class="twinkle" fill="#fff8d4">
+            <use href="#spark" transform="translate(73 172) scale(.42)"/>
+            <use href="#spark" transform="translate(314 115) scale(.56)"/>
+            <use href="#spark" transform="translate(753 89) scale(.65)"/>
+            <use href="#spark" transform="translate(632 237) scale(.5)"/>
+          </g>
+        </g>
+        <g fill="none" stroke="url(#trail)" stroke-linecap="round">
+          <path d="M-45 186Q47 297 215 253" stroke-dasharray=".1 9 1 16 .2 7" stroke-width="3.5"/>
+          <path d="M-22 257Q58 311 227 251" stroke-dasharray="1 11 .1 17" stroke-width="2.7"/>
+          <path d="M-20 226Q81 302 220 253M-23 196Q97 308 210 254"/>
+        </g>
+        <g fill="#ffe18e" class="twinkle">
+          <use href="#spark" transform="translate(62 251) scale(.56)"/>
+          <use href="#spark" transform="translate(114 276) scale(.38)"/>
+          <use href="#spark" transform="translate(166 258) scale(.54)"/>
+          <use href="#spark" transform="translate(142 247) scale(.27)"/>
+        </g>
+        <g color="#07172f" transform="rotate(-12 408 183)">
+          <path d="M278 173Q348 219 394 153Q447 193 504 144Q547 183 614 138
+                   M277 173Q355 201 394 153Q443 182 504 144Q551 170 614 138"
+                stroke="currentColor" stroke-width="1.6" fill="none"/>
+          <use href="#sleigh" x="171" y="140"/>
+          <use href="#deer" transform="translate(329 134) scale(.88)"/>
+          <use href="#deer" transform="translate(441 126) scale(.86)"/>
+          <use href="#deer" transform="translate(551 120) scale(.84)"/>
+          <circle cx="633" cy="131" r="3.6" fill="#fc6175"/>
+          <circle cx="634" cy="130" r="1.5" fill="#ffe5a3"/>
+        </g>
+      </svg>
+
+      <svg class="village" viewBox="0 0 800 570" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="summit" x2=".2" y2="1">
+            <stop stop-color="#a9cff5"/><stop offset="1" stop-color="#5c8cc4"/>
+          </linearGradient>
+          <linearGradient id="ridge" x2="0" y2="1">
+            <stop stop-color="#567eb7"/><stop offset="1" stop-color="#204779"/>
+          </linearGradient>
+          <linearGradient id="drift" x2=".2" y2="1">
+            <stop stop-color="#e5f4ff"/><stop offset=".28" stop-color="#bddbfc"/>
+            <stop offset="1" stop-color="#78a4e0"/>
+          </linearGradient>
+          <linearGradient id="snowcap" x2=".25" y2=".95">
+            <stop stop-color="#f7fcff"/><stop offset=".52" stop-color="#d8ecff"/>
+            <stop offset="1" stop-color="#85b2e7"/>
+          </linearGradient>
+          <g id="spruce">
+            <path fill="currentColor" d="M0 0Q-3 17-11 29L-7 28L-16 47L-10 45Q-16 59-21 64L-13 62L-26 82L-17 80L-30 99Q0 95 30 99L17 80L26 82L13 62L21 64Q16 59 10 45L16 47L7 28L11 29Q3 17 0 0"/>
+          </g>
+          <pattern id="forest" width="147" height="136" patternUnits="userSpaceOnUse">
+            <g color="#335a92">
+              <use href="#spruce" transform="translate(8 44) scale(.52 .96)"/>
+              <use href="#spruce" transform="translate(63 38) scale(.65 1)"/>
+              <use href="#spruce" transform="translate(120 57) scale(.54 .9)"/>
+              <use href="#spruce" transform="translate(92 23) scale(.71 1.2)"/>
+            </g>
+            <g color="#264979">
+              <use href="#spruce" transform="translate(28 19) scale(.85 1.3)"/>
+              <use href="#spruce" transform="translate(49 60) scale(.59 .8)"/>
+              <use href="#spruce" transform="translate(78 72) scale(.55 .7)"/>
+              <use href="#spruce" transform="translate(110 44) scale(.8 1)"/>
+              <use href="#spruce" transform="translate(139 78) scale(.45 .68)"/>
+            </g>
+          </pattern>
+
+          <radialGradient id="bauble" cx=".35" cy=".25" r=".75">
+            <stop stop-color="#ff9892"/><stop offset=".42" stop-color="#e6345c"/>
+            <stop offset="1" stop-color="#8d143f"/>
+          </radialGradient>
+          <radialGradient id="gold" cx=".3" cy=".2" r=".72">
+            <stop stop-color="#fffbc6"/><stop offset=".7" stop-color="#ffc749"/>
+            <stop offset="1" stop-color="#d68117"/>
+          </radialGradient>
+          <g id="ball">
+            <path stroke="#ffcf7a" d="M0-6V-13M-2-7H2" stroke-width="2"/>
+            <circle r="7"/><circle r="1.6" cx="-2" cy="-3" fill="#fff3d3"/>
+          </g>
+          <g id="gift">
+            <path fill="currentColor" d="M0 0H51V43H0Z"/>
+            <path d="M0 0H51V15H0Z" fill="#211337" opacity=".35"/>
+            <path fill="currentColor" d="M-3-1H54V10H-3Z"/>
+            <path fill="url(#gold)" d="M21-1H31V43H21Z"/>
+            <path d="M25 0C0 0 10-21 25 0C39-22 53 0 25 0Z" stroke="#ffcf67" stroke-width="4" fill="none"/>
+          </g>
+          <marker id="red-ball" overflow="visible">
+            <use href="#ball" fill="url(#bauble)"/>
+          </marker>
+          <marker id="gold-ball" overflow="visible">
+            <use href="#ball" fill="url(#gold)"/>
+          </marker>
+          <marker id="glint" overflow="visible">
+            <circle r="13" fill="url(#aura)"/>
+            <circle r="2.6" fill="#fffaab"/>
+          </marker>
+          <linearGradient id="timber" x2=".3" y2="1">
+            <stop stop-color="#510e33"/><stop offset=".75" stop-color="var(--berry)"/><stop offset="1" stop-color="#751944"/>
+          </linearGradient>
+          <linearGradient id="window" x2=".15" y2="1">
+            <stop stop-color="#f8983a"/><stop offset=".55" stop-color="#ffe383"/><stop offset="1" stop-color="#fff3bd"/>
+          </linearGradient>
+          <linearGradient id="smoke" x2="0" y2="1">
+            <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white" stop-opacity=".62"/>
+          </linearGradient>
+          <pattern id="boards" width="24" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 0H24" stroke="#2f1034" stroke-width="3"/>
+            <path d="M0 2H24" stroke="#ffb177"/>
+          </pattern>
+          <g id="pane">
+            <circle fill="url(#aura)" r="55" opacity=".75"/>
+            <rect x="-22" y="-31" width="44" height="62" rx="2" fill="#401532"/>
+            <rect x="-18" y="-27" width="36" height="54" fill="url(#window)" stroke="#f9903c" stroke-width="2"/>
+            <path stroke="#702336" stroke-width="3" d="M0-28V28M-19-10H19M-19 10H19"/>
+            <path d="M-26 32H26" stroke="#251831" stroke-width="6"/>
+            <path fill="url(#snowcap)" d="M-27 32Q-26 25-16 27Q-9 23 5 27Q28 24 27 32Z"/>
+          </g>
+          <g id="lamp-post">
+            <circle fill="url(#aura)" r="29"/>
+            <path fill="#24182b" d="M-7-8L0-16L7-8L5 8H-5Z"/>
+            <path fill="#ffea87" d="M-5-6H5L3 5H-3Z"/>
+            <circle fill="url(#aura)" r="15"/>
+          </g>
+          <g id="bough">
+            <path fill="currentColor" d="M0-53C12-33 28-17 64-4L49-2L57 4L28 2L33 8L5 5L0 11L-22 4L-41 8L-35 1L-62 5L-55-2L-70-4Q-13-24 0-53"/>
+            <path fill="#4772ac" opacity=".45" d="M-56-5L-23-17L-35-6L-12-12L-20-6L-8 0L-31-4L-26 0Z M4-20L13-6L33-3L17-11L47-6L21-23Z"/>
+            <path fill="url(#snowcap)" d="M-1-60Q-25-26-58-16Q-67-13-65-9Q-62-5-46-9Q-40-4-20-13Q-17-8-6-13Q2-4 12-12Q20-11 25-15Q42-8 46-12Q66-6 61-14Q25-24-1-60"/>
+            <path fill="#fff" opacity=".82" d="M-1-60Q-25-26-58-16Q-64-14-65-11L-35-20L-39-16Q-9-22 3-37L-1-44L12-36Z"/>
+          </g>
+          <g id="fir">
+            <path fill="#102747" d="M-4 117H5L8 202H-7Z"/>
+            <use href="#bough" transform="translate(0 178) scale(1.01 1.03)"/>
+            <use href="#bough" transform="translate(0 145) scale(-.87 .94)"/>
+            <use href="#bough" transform="translate(0 117) scale(.76 .87)"/>
+            <use href="#bough" transform="translate(0 91) scale(-.61 .8)"/>
+            <use href="#bough" transform="translate(0 68) scale(.49 .72)"/>
+            <use href="#bough" transform="translate(0 47) scale(-.34 .79)"/>
+          </g>
+          <g id="cabin">
+            <path fill="#173769" d="M0 22L19 4L75 23V47H0Z"/>
+            <path fill="#274477" d="M37 21H75V47H37Z"/>
+            <path fill="#112854" d="M54 12V0H61V12ZM-5 22L18 1H57L81 24H36L18 7L1 24Z"/>
+            <path fill="url(#snowcap)" d="M-7 21Q-11 18 16-1L53 1Q61-1 64 2L83 19Q80 23 36 21L18 5Z"/>
+            <g fill="#ffe4a1">
+              <path d="M6 29H12V38H6ZM23 29H29V38H23ZM15 15H20V21H15ZM45 29H52V37H45ZM62 29H69V37H62Z"/>
+            </g>
+            <circle cx="30" cy="33" r="34" fill="url(#aura)" opacity=".35"/>
+          </g>
+        </defs>
+        <path fill="url(#summit)" d="M0 87L53 41L162 134L225 94L274 133L325 116L371 148L475 68L594 132L719 26L800 101V320H0Z"/>
+        <path fill="#d6eafa" d="M0 87L53 41L162 134L106 107L82 82L87 98L52 69L34 90L32 77Z
+           M183 121L225 94L265 126L232 111L233 120L217 107Z
+           M402 124L475 68L568 118L514 104L480 84L490 104L474 93L448 111L456 97Z
+           M614 115L719 26L800 101V114L761 81L745 82L716 51L705 82L693 73L660 101L666 84Z"/>
+        <path fill="#668cc6" d="M0 87L53 41L25 93L45 84L17 128H0ZM302 188L475 68L448 111L463 105L433 162ZM560 158L719 26L660 101L680 94L617 177Z"/>
+        <path fill="url(#ridge)" d="M0 92L104 145L143 129L222 173L325 147L470 202L645 143L695 151L800 92V355H0Z"/>
+        <path fill="url(#forest)" d="M0 142H800V272H0Z"/>
+        <path fill="#264979" d="M0 244Q153 256 281 271L640 264L800 218V430H0Z"/>
+        <path fill="#94b9ed" d="M0 257Q152 265 287 306Q615 283 800 229V466H0Z"/>
+        <path fill="#628cc4" d="M0 283Q94 263 258 302L431 352L0 402ZM418 326Q577 268 800 264V356Z"/>
+
+        <use href="#cabin" transform="translate(61 230) scale(.85)"/>
+        <use href="#cabin" transform="translate(116 248) scale(.8)"/>
+        <use href="#cabin" transform="translate(683 218) scale(.74)"/>
+        <use href="#cabin" transform="translate(493 260) scale(.67)"/>
+        <use href="#cabin" transform="translate(759 202) scale(.9)"/>
+        <g color="#102f5b">
+          <use href="#fir" transform="translate(147 196) scale(.52 .7)"/>
+          <use href="#fir" transform="translate(80 151) scale(.64 1)"/>
+          <use href="#fir" transform="translate(161 154) scale(.76 .99)"/>
+          <use href="#fir" transform="translate(504 165) scale(.65 .91)"/>
+          <use href="#fir" transform="translate(555 207) scale(.74 .88)"/>
+          <use href="#fir" transform="translate(698 226) scale(.69 .71)"/>
+          <use href="#fir" transform="translate(752 142) scale(.85 1.1)"/>
+        </g>
+
+        <path fill="url(#drift)" d="M0 290Q90 301 141 330T405 354Q556 374 800 308V570H0Z"/>
+        <path fill="#7da8df" d="M0 326Q140 322 274 380L12 407ZM432 361Q557 390 800 326V381L451 422Z"/>
+        <path fill="url(#snowcap)" d="M0 407Q69 375 224 380Q440 390 574 369Q743 340 800 380V570H0Z"/>
+        <ellipse cx="320" cy="389" rx="209" ry="15" fill="#527ab0" opacity=".62"/>
+        <ellipse cx="619" cy="388" rx="139" ry="21" fill="#638dca"/>
+        <path fill="#608dcc" d="M263 387C186 420 480 413 459 446C431 481 261 453 228 570H620C552 524 541 520 519 504C471 481 588 469 532 431C491 409 305 409 307 387Z"/>
+        <path fill="url(#snowcap)" d="M263 394C222 420 508 411 475 449C447 478 270 478 250 570H620C549 520 426 500 521 468C618 429 428 414 365 410Q312 405 307 394Z"/>
+        <path fill="#fff1c8" opacity=".64" d="M265 393Q236 409 364 415Q490 422 477 447Q497 425 428 417Q304 404 306 393Z"/>
+        <path fill="#6790c3" opacity=".73" d="M290 417Q441 425 440 438Q420 429 347 428ZM280 530C303 506 375 490 419 484Q351 507 347 530Z"/>
+
+        <path d="M413 116C411 74 481 80 443 50C392 14 439-21 498-6C435 3 448 28 475 46C531 89 432 90 424 116Z" fill="url(#smoke)"/>
+        <path fill="#331433" d="M170 270L280 144L500 275V373L381 386H170Z"/>
+        <path fill="url(#timber)" d="M173 270L280 144L384 270V379H173Z"/>
+        <path fill="url(#boards)" opacity=".38" d="M173 270L280 144L500 271V373L384 380H173Z"/>
+        <path fill="#220f2d" opacity=".58" d="M173 302V263L280 139L501 255V301L374 308L280 183Z"/>
+        <use href="#pane" transform="translate(210 332)"/>
+        <use href="#pane" transform="translate(348 332)"/>
+        <use href="#pane" transform="translate(420 330) scale(.71 .92)"/>
+        <use href="#pane" transform="translate(470 327) scale(.71 .92)"/>
+        <g transform="translate(280 226)">
+          <circle r="54" fill="url(#aura)" opacity=".68"/>
+          <circle r="26" fill="#571736" stroke="#ed9f61" stroke-width="2"/>
+          <circle r="21" fill="url(#window)"/>
+          <path stroke="#702336" stroke-width="4" d="M-22 0H22M0-22V22"/>
+          <path fill="#e1f1ff" d="M-25 16Q0 24 22 16Q18 24 0 27T-25 16"/>
+        </g>
+        <path fill="#291532" d="M248 383V302A32 32 0 0 1 312 302V383Z"/>
+        <path fill="#f79740" d="M254 380V303A26 26 0 0 1 306 303V380Z"/>
+        <path fill="#76183b" d="M257 380V303A23 23 0 0 1 303 303V380Z"/>
+        <path fill="url(#window)" d="M261 317V303A19 19 0 0 1 299 303V317Z"/>
+        <path d="M280 284V318M260 301H300M264 329V367H296V329Z" stroke="#511538" fill="none" stroke-width="3"/>
+        <circle cx="297" cy="338" r="3" fill="#ffd372"/>
+        <g transform="translate(280 316)">
+          <circle r="14" stroke="#102848" fill="none" stroke-width="10"/>
+          <circle r="14" stroke="#34608b" fill="none" stroke-dasharray="2 2" stroke-width="6"/>
+          <circle r="14" stroke="#ffd075" fill="none" stroke-linecap="round" stroke-dasharray=".1 11" stroke-width="3.3"/>
+          <path fill="#ee3e57" d="M0 12Q-14 1-10 16L-2 15L-9 24L-2 22L0 15L4 22L9 23L2 15Q13 21 10 8Z"/>
+        </g>
+        <use href="#lamp-post" x="240" y="294"/><use href="#lamp-post" x="319" y="294"/>
+        <path fill="#43203b" d="M242 380H318V388H326V396H234V388H242Z"/>
+        <path d="M242 380H318M234 388H326" stroke="#d6e7ff" stroke-width="4"/>
+        <ellipse cx="280" cy="386" rx="73" ry="20" fill="url(#aura)" opacity=".52"/>
+
+        <path fill="#24152e" d="M141 276L280 121L404 124L539 272L525 285H390L279 161L164 293Z"/>
+        <path fill="#833253" d="M143 277L280 126L408 277L392 285L279 157L158 287Z"/>
+        <path stroke="#ed9566" d="M153 278L280 141L399 280" stroke-width="3" fill="none"/>
+        <path fill="url(#snowcap)" d="M275 129Q274 118 301 120L407 122Q415 121 426 139L536 263Q542 274 530 277L481 272Q462 281 436 275L393 267Z"/>
+        <path fill="#8ab1e0" d="M309 148L383 151L405 174L347 174ZM367 216L437 212L468 238L383 236Z"/>
+        <path fill="#551830" d="M395 113H442V202L395 187Z"/>
+        <path fill="#962447" d="M395 117H424V198L395 190Z"/>
+        <path fill="#561a37" d="M392 110H446V125H392ZM402 133H420V139H402ZM393 155H411V161H393ZM411 171H424V177H411Z"/>
+        <path fill="url(#snowcap)" d="M389 114Q387 103 400 105Q416 95 433 102Q453 102 448 114L432 116L428 135L423 115Q409 112 399 117L397 124L395 116Z
+          M390 188Q395 178 413 186Q430 182 442 193Q458 194 461 209L434 201H418Z"/>
+        <path fill="url(#snowcap)" d="M142 281Q129 276 137 263Q142 255 151 253Q160 235 177 222L238 152Q260 119 275 119Q296 115 309 143L346 188Q359 191 367 210L410 255Q417 263 409 277Q400 285 392 275L381 264L376 279L372 253Q355 243 350 226L304 174L297 184L295 164L279 148L228 205Q223 220 212 222L209 239L205 230L187 253L181 268L179 257Q155 291 142 281Z"/>
+        <path fill="#f5fbff" d="M138 265Q142 255 151 253Q160 235 177 222L238 152Q260 119 275 119L398 121L351 126Q300 125 290 132Q273 128 252 159L182 232Z"/>
+        <path fill="#d5eaff" d="M431 268H448L445 290L441 274L437 282ZM511 266H521L516 296Z"/>
+        <path fill="url(#snowcap)" d="M146 389Q145 369 176 373Q196 357 228 375Q243 371 249 382Z
+           M318 385Q326 369 343 373Q359 363 375 370Q395 356 407 369Q423 360 447 369Q466 358 502 367L524 381Z"/>
+
+        <use href="#fir" transform="translate(611 69) scale(1.65 1.6)" color="#0b244c"/>
+        <g fill="none" stroke="#ffcb56" stroke-width="2">
+          <path d="M588 126Q609 151 637 138M574 178Q621 186 647 157
+                   M561 208Q612 244 664 210M547 265Q631 299 681 243
+                   M531 298Q608 359 695 309"/>
+        </g>
+        <g fill="none">
+          <polyline style="marker: url(#red-ball)"
+                    points="612,159 643,186 580,199 615,244 563,251 656,283 579,299 538,317 688,331 623,348"/>
+          <polyline style="marker: url(#gold-ball)"
+                    points="598,124 592,155 610,208 650,237 601,278 630,306 563,345 661,343"/>
+          <polyline style="marker: url(#glint)"
+                    points="623,135 584,179 626,171 570,214 596,225 634,224 659,214 558,269
+                            594,275 636,269 674,251 542,306 576,322 609,331 647,328 686,313"/>
+        </g>
+        <g transform="translate(611 74)">
+          <circle class="twinkle" r="68" fill="url(#aura)"/>
+          <path fill="url(#gold)" stroke="#fff6ac" stroke-width="1.5" stroke-linejoin="round"
+                d="M0-27L7-8L27-7L11 6L17 25L0 14L-17 25L-11 6L-27-7L-7-8Z"/>
+          <path fill="#fff4b3" d="M0 0V-27L-7-8L-27-7ZM0 0L17 25L11 6L27-7ZM0 0L-17 25L0 14Z"/>
+        </g>
+        <use href="#gift" transform="translate(583 353) scale(1.05 .96)" color="var(--berry)"/>
+        <use href="#gift" transform="translate(630 366) scale(.81 .76)" color="#d6474c"/>
+        <use href="#gift" transform="translate(548 375) scale(.84 .62)" color="#3463a1"/>
+        <path fill="url(#snowcap)" d="M506 397Q521 381 552 395Q567 391 583 399Q609 389 651 398Q672 388 711 391V409Z"/>
+
+        <g color="#081d40">
+          <use href="#fir" transform="translate(4 77) scale(1.58 1.7)"/>
+          <use href="#fir" transform="translate(106 246) scale(.72 .91)"/>
+          <use href="#fir" transform="translate(821 100) scale(1.45 1.76)"/>
+        </g>
+        <path fill="url(#drift)" d="M0 377Q90 395 188 392Q118 416 262 433Q169 462 0 468Z"/>
+        <path fill="url(#snowcap)" d="M0 387Q71 375 152 413T346 439Q315 470 178 505L0 537Z"/>
+        <path fill="url(#drift)" d="M522 435Q655 440 723 392Q761 359 800 375V570H606Q563 548 514 528Q434 491 557 467Z"/>
+        <path fill="#648dc9" d="M561 484Q672 430 800 427V509L628 526L516 494Z"/>
+        <path fill="url(#snowcap)" d="M527 501Q623 471 680 476Q738 477 800 416V570H609Z"/>
+
+        <g transform="translate(721 340)">
+          <ellipse cy="121" rx="48" ry="6" fill="#5882bd"/>
+          <path fill="#0a1c38" d="M-6 22H6L7 103Q15 104 15 120H-15Q-15 104-7 103Z
+             M-25-18L0-40L25-18L16 20L0 30L-16 20Z"/>
+          <path fill="url(#window)" d="M-20-14H-2V15H-14ZM2-14H20L14 15H2Z"/>
+          <path fill="url(#snowcap)" d="M-29-17Q-30-27-12-33Q-2-47 14-32Q23-31 29-18Z"/>
+          <circle r="58" fill="url(#aura)" opacity=".75"/>
+          <path fill="#bd284b" d="M0 39Q-25 19-19 48L-6 44L-19 68L-10 64L-5 70L0 43L11 64L14 57L22 58L5 42Q25 58 20 33Z"/>
+          <circle cy="41" r="5" fill="#ffb64c"/>
+        </g>
+        <path fill="url(#drift)" d="M0 429Q109 466 289 438Q244 463 136 476L0 515Z"/>
+
+        <g class="marker" transform="translate(144 455) rotate(-5)">
+          <path fill="#3a2540" d="M-10-27H11V83H-10Z"/>
+          <path fill="#785054" d="M-5-23H6V83H-5Z"/>
+          <path fill="#29192d" d="M-103-19H73L104 8L73 35H-103Z"/>
+          <path fill="#693845" d="M-103-24H73L104 3L73 30H-103Z"/>
+          <path fill="none" stroke="#d89a63" stroke-width="1.5" d="M-97-18H71L96 3L71 24H-97Z"/>
+          <path fill="#442333" d="M-93 19L-48 15L-21 19ZM63 19H40L74 14ZM-30-10L49-13L34-9Z"/>
+          <text x="-77" y="11" fill="#ffecb7" font-family="Segoe UI, sans-serif" font-size="21" font-weight="800" letter-spacing="2">BROCAMP</text>
+          <circle cx="-88" cy="4" r="3" fill="#efba75"/>
+          <path fill="none" stroke="#ffdb7b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M52 4H78M69-5L78 4L69 13"/>
+          <path fill="url(#snowcap)" d="M-107-19Q-108-36-78-34Q-40-44-21-34Q-4-39 9-33Q46-41 64-29Q76-30 83-15L43-20L38-12L34-18L10-17Q-12-9-38-17L-84-15L-88-6L-91-16Z"/>
+        </g>
+        <path fill="url(#snowcap)" d="M0 491Q57 492 105 517Q185 510 242 538Q161 541 138 570H0ZM615 570Q678 538 725 532T800 514V570Z"/>
+        <path fill="#4a74b1" d="M0 531Q108 555 221 541Q154 557 135 570H0ZM800 526Q699 541 676 570H800Z"/>
+        <g color="#091e41">
+          <use href="#fir" transform="translate(-23 326) scale(1.46 1.44)"/>
+          <use href="#fir" transform="translate(49 489) scale(.62)"/>
+          <use href="#fir" transform="translate(814 388) scale(1.47 1.42)"/>
+          <use href="#fir" transform="translate(734 478) scale(.85 .95)"/>
+          <use href="#fir" transform="translate(690 515) scale(.51)"/>
+        </g>
+      </svg>
+
+      <svg class="lights" viewBox="0 0 800 160" preserveAspectRatio="none" overflow="visible">
+        <defs>
+          <radialGradient id="rose">
+            <stop stop-color="#ff9696"/>
+            <stop offset=".3" stop-color="#ff4967" stop-opacity=".52"/>
+            <stop offset="1" stop-color="#ff3854" stop-opacity="0"/>
+          </radialGradient>
+          <g id="lamp">
+            <circle class="halo" cy="17" r="37" fill="var(--spill, url(#aura))"/>
+            <path class="bulb" d="M-5 8C-13 18-6 30 0 30S13 18 5 8Z" fill="var(--glass)" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M-4 14Q-6 18-4 22" stroke="var(--shine)" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M3 25Q6 22 5 17" stroke="var(--shine)" opacity=".6" stroke-linecap="round" fill="none"/>
+            <path d="M-5 0H5V9H-5Z" fill="#091932"/>
+            <path d="M-6 7H6V10H-6Z" fill="#977347"/>
+          </g>
+        </defs>
+        <path class="wire" d="M0 2Q430 104 800 3M0 51Q300 200 800 -37"/>
+        <g class="phone-lights">
+          <use href="#lamp" transform="translate(23 7) rotate(9)"/>
+          <use href="#lamp" transform="translate(81 20) rotate(8)"/>
+          <use href="#lamp" transform="translate(139 30) rotate(7)"/>
+          <use href="#lamp" transform="translate(195 38) rotate(5)"/>
+          <use href="#lamp" transform="translate(252 45) rotate(4)"/>
+          <use href="#lamp" transform="translate(308 50) rotate(3)"/>
+          <use href="#lamp" transform="translate(363 52) rotate(1)"/>
+          <use href="#lamp" x="417" y="53"/>
+          <use href="#lamp" transform="translate(471 52) rotate(-1)"/>
+          <use href="#lamp" transform="translate(525 49) rotate(-3)"/>
+          <use href="#lamp" transform="translate(578 45) rotate(-4)"/>
+          <use href="#lamp" transform="translate(630 38) rotate(-6)"/>
+          <use href="#lamp" transform="translate(682 30) rotate(-7)"/>
+          <use href="#lamp" transform="translate(734 19) rotate(-9)"/>
+          <use href="#lamp" transform="translate(784 7) rotate(-10)"/>
+        </g>
+        <g class="password-lights">
+          <use href="#lamp" transform="translate(27 64) rotate(17)"/>
+          <use href="#lamp" transform="translate(74 81) rotate(13)"/>
+          <use href="#lamp" transform="translate(122 94) rotate(9)"/>
+          <use href="#lamp" transform="translate(172 103) rotate(5)"/>
+          <use href="#lamp" transform="translate(225 108) rotate(2)"/>
+          <use href="#lamp" transform="translate(280 108) rotate(-1)"/>
+          <use href="#lamp" transform="translate(336 105) rotate(-4)"/>
+          <use href="#lamp" transform="translate(395 97) rotate(-6)"/>
+          <use href="#lamp" transform="translate(446 88) rotate(-9)"/>
+          <use href="#lamp" transform="translate(498 76) rotate(-11)"/>
+          <use href="#lamp" transform="translate(551 61) rotate(-12)"/>
+          <use href="#lamp" transform="translate(604 44) rotate(-13)"/>
+          <use href="#lamp" transform="translate(657 24) rotate(-15)"/>
+          <use href="#lamp" transform="translate(709 3) rotate(-17)"/>
+        </g>
+      </svg>
+      <div class="snow"><i></i><i></i><i></i></div>
+    </div>
+
+    <section class="portal" aria-label="Brocamp Campus">
+      <svg class="crystal top" viewBox="-100 -100 200 200" aria-hidden="true">
+        <defs>
+          <path id="arm" d="M0 0V-97M-22-79 0-58 22-79M-14-90 0-77 14-90M-29-50-21-22 0-37 21-22 29-50M-39-44-25-36M39-44 25-36"/>
+          <g id="flake" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#arm"/><use href="#arm" transform="rotate(60)"/>
+            <use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/>
+            <use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+          </g>
+        </defs>
+        <use href="#flake"/>
+      </svg>
+      <svg class="crystal bottom" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#flake"/></svg>
+
+      <div id="login">
+        <svg class="brand" viewBox="0 0 227 66" role="img" aria-label="Brototype">
+          <path fill="currentColor" d="M17 24H94V65H17z"/>
+          <g fill="var(--frost)" fill-rule="evenodd">
+            <path d="M23 32H34C45 32 45 42 40 44C47 46 45 57 35 57H23ZM29 37V42H34C38 42 38 37 34 37ZM29 47V52H35C39 52 39 47 35 47Z"/>
+            <path d="M47 32H58C69 32 70 45 63 48L69 57H61L56 49H53V57H47ZM53 37V44H57C62 44 62 37 57 37Z"/>
+            <path d="M79 31.5C64 31.5 64 57.5 79 57.5S94 31.5 79 31.5ZM79 37C86 37 86 52 79 52S72 37 79 37Z"/>
+          </g>
+          <g fill="currentColor" fill-rule="evenodd">
+            <path d="M97 32H117V37H110V57H104V37H97ZM129 31.5C113 31.5 113 57.5 129 57.5S145 31.5 129 31.5ZM129 36.5C137 36.5 137 52.5 129 52.5S121 36.5 129 36.5Z"/>
+            <path d="M142 32H162V37H155V57H149V37H142ZM162 32H169L174 41L179 32H186L177 47V57H171V47Z" transform="translate(-2)"/>
+            <path d="M186 32H196C208 32 208 49 196 49H192V57H186ZM192 37V44H195C200 44 200 37 195 37Z M207 32H224V37H213V42H223V47H213V52H224V57H207Z"/>
+          </g>
+          <g transform="rotate(-16 28 24)">
+            <path fill="var(--berry)" d="M5 18Q15-3 27 2Q37 5 46 24H13Q14 14 19 10Z"/>
+            <path fill="#d64160" d="M5 18Q19-6 31 5L40 17Q23 3 5 18"/>
+            <path fill="#fff" stroke="#b5c5da" d="M13 21Q28 17 46 21Q51 23 47 30Q29 27 13 30Q9 28 13 21ZM9 15a5 5 0 1 1-5 8 5 5 0 0 1 5-8Z"/>
+          </g>
+        </svg>
+        <div class="entry">
+          <h1>
+            Welcome back!
+            <svg viewBox="0 0 40 42" fill="var(--gold)" aria-hidden="true">
+              <use href="#spark" x="15" y="17"/>
+              <use href="#spark" transform="translate(31 7) scale(.45)"/>
+              <use href="#spark" transform="translate(28 31) scale(.62)"/>
+            </svg>
+          </h1>
+          <p class="intro">Log in to your <strong>Brocamp Campus</strong> account.</p>
+
+          <form action="#checked">
+            <label>
+              <span class="label" id="phone-label">Phone number</span>
+              <span class="control">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.9 3H4.6A2 2 0 0 0 2.7 5.3C4 13.4 10.6 20 18.7 21.3a2 2 0 0 0 2.3-1.9v-2.3a2 2 0 0 0-1.4-1.9l-3.3-1a2 2 0 0 0-2 .5L13 16A16 16 0 0 1 8 11l1.3-1.3a2 2 0 0 0 .5-2l-1-3.3A2 2 0 0 0 6.9 3Z"/>
+                </svg>
+                <span id="prefix">+91</span>
+                <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                       placeholder="10-digit phone number" required pattern="[0-9]{10}"
+                       title="Enter exactly 10 digits, without spaces or the country code."
+                       aria-labelledby="phone-label" aria-describedby="prefix">
+              </span>
+            </label>
+            <div class="feedback" aria-live="polite">
+              <span class="error" id="phone-error">Santa can’t find that number</span>
+            </div>
+
+            <label>
+              <span class="label">Password</span>
+              <span class="control">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="10" width="16" height="12" rx="3"/>
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2.5"/>
+                </svg>
+                <input id="password" type="password" autocomplete="current-password"
+                       placeholder="Enter your password" required minlength="8" pattern=".{8,}"
+                       title="Use at least 8 characters.">
+              </span>
+            </label>
+            <div class="feedback" aria-live="polite">
+              <span class="error" id="password-error">Use at least 8 characters</span>
+              <a href="#recovery">Forgot password?</a>
+            </div>
+
+            <button class="action" type="submit">
+              Log in
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12H20M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+        <section class="notice" id="recovery" tabindex="-1">
+          <h2>Forgot password?</h2>
+          <p>Contact your Brocamp coordinator for help resetting your password. Password recovery is unavailable offline.</p>
+          <a class="action" href="#login">Back to login</a>
+        </section>
+        <section class="notice" id="checked" tabindex="-1">
+          <h2>Format checked</h2>
+          <p>Both fields meet the requirements. This offline demo can’t sign you in. No details were sent.</p>
+          <a class="action" href="#login">Back to login</a>
+        </section>
+        <div class="presents">
+          <button class="unwrap" type="button" commandfor="present" command="show-modal">
+            <svg class="flourish" viewBox="0 0 74 22" aria-hidden="true">
+              <g id="flourish" fill="currentColor">
+                <path d="M0 11 45 10V12Z"/>
+                <use href="#spark" transform="translate(55 11) scale(.7)"/>
+                <circle cx="69" cy="11" r="2"/>
+              </g>
+            </svg>
+            <svg class="parcel" viewBox="0 0 40 44" aria-hidden="true">
+              <rect x="4" y="18" width="32" height="23" rx="3" fill="currentColor"/>
+              <path d="M4 19H36V24H4Z" fill="#69153c"/>
+              <path d="M17 20H23V41H17Z" fill="url(#gold)"/>
+              <g class="lid">
+                <path d="M20 13C-3 12 10-8 20 13C30-8 43 12 20 13Z" stroke="var(--gold)" stroke-width="3" fill="none"/>
+                <rect x="1" y="12" width="38" height="9" rx="2" fill="#d53359"/>
+                <path d="M16 12H24V21H16Z" fill="#ffcd5b"/>
+              </g>
+              <defs>
+                <g id="confetti">
+                  <circle cx="120" cy="108" r="90" fill="#eaf4ff"/>
+                  <ellipse cx="120" cy="190" rx="64" ry="7" fill="#c8dbef"/>
+                  <g fill="var(--gold)">
+                    <use href="#spark" x="31" y="77"/><use href="#spark" x="199" y="40"/>
+                    <use href="#spark" transform="translate(215 150) scale(.78)"/>
+                    <circle cx="38" cy="155" r="3"/><circle cx="147" cy="15" r="3"/>
+                  </g>
+                  <path stroke="#ce3663" stroke-width="4" stroke-linecap="round" d="M61 32L55 24M215 95L222 91M52 179L48 184"/>
+                  <path stroke="#4d81bf" stroke-width="4" stroke-linecap="round" d="M20 118L15 115M189 181L194 186M170 26L174 21"/>
+                </g>
+              </defs>
+            </svg>
+            Click for your present
+            <svg class="flourish" viewBox="0 0 74 22" aria-hidden="true"><use href="#flourish"/></svg>
+          </button>
+
+          <dialog id="present" closedby="any" aria-labelledby="christmas">
+            <button type="button" class="close" commandfor="present" command="close" aria-label="Close present">×</button>
+            <h2 id="christmas">Merry Christmas!</h2>
+            <div class="unboxed">
+              <figure class="prize">
+                <svg viewBox="0 0 240 210" aria-hidden="true">
+                  <use href="#confetti"/>
+                  <path fill="none" stroke="#96143d" stroke-width="14" d="M154 103C220 81 205 160 150 156"/>
+                  <path fill="var(--berry)" d="M53 85H170V145Q170 186 130 188H93Q53 186 53 145Z"/>
+                  <path fill="#ce3153" d="M53 85H153V145Q153 180 116 181H89Q53 178 53 145Z"/>
+                  <ellipse cx="111.5" cy="85" rx="58.5" ry="15" fill="#592b2d" stroke="#fff1dc" stroke-width="5"/>
+                  <path d="M134 80L153 33C162 13 182 26 176 41" stroke="white" stroke-width="13" fill="none" stroke-linecap="round"/>
+                  <path d="M134 80L153 33C162 13 182 26 176 41" stroke="#d53054" stroke-width="13" fill="none" stroke-dasharray="7 7"/>
+                  <path d="M70 82Q61 65 85 63Q76 52 98 44Q110 40 107 29Q137 37 126 52Q150 58 137 72Q153 75 145 88Q118 98 70 82" fill="#fff9ea"/>
+                  <path d="M83 64Q114 65 126 52M98 82Q128 83 137 72" fill="none" stroke="#f2dcc0" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="98" cy="51" r="4" fill="#843d32"/><circle cx="120" cy="70" r="4" fill="#843d32"/>
+                  <use href="#flake" color="white" transform="translate(108 140) scale(.29)" style="stroke-width:9"/>
+                </svg>
+                <figcaption><strong>Hot chocolate</strong>Extra cream for your next study break.</figcaption>
+              </figure>
+
+              <figure class="prize">
+                <svg viewBox="0 0 240 210" aria-hidden="true">
+                  <use href="#confetti"/>
+                  <circle cx="120" cy="97" r="74" fill="var(--midnight)" stroke="#aac8ed" stroke-width="5"/>
+                  <circle cx="142" cy="60" r="19" fill="#ffecb2"/>
+                  <g fill="white">
+                    <circle cx="99" cy="58" r="2"/><circle cx="120" cy="73" r="1.8"/>
+                    <circle cx="67" cy="105" r="2.5"/><circle cx="175" cy="75" r="2"/>
+                    <path d="M51 122Q92 105 134 121Q158 130 189 122A74 74 0 0 1 51 122Z"/>
+                  </g>
+                  <use href="#fir" color="#284d79" transform="translate(86 55) scale(.34)"/>
+                  <use href="#fir" color="#4177ae" transform="translate(163 82) scale(.23)"/>
+                  <use href="#cabin" transform="translate(91 95) scale(.76)"/>
+                  <path d="M60 126Q109 146 184 126Q122 177 60 126" fill="#c4def7"/>
+                  <path d="M62 81Q72 43 112 37" fill="none" stroke="white" stroke-linecap="round" stroke-width="6" opacity=".77"/>
+                  <path d="M76 149H164L181 183H59Z" fill="var(--berry)"/>
+                  <path d="M76 150H164M59 182H181" stroke="#ecaf43" stroke-linecap="round" stroke-width="8"/>
+                  <use href="#spark" x="120" y="166" fill="#ffda7a"/>
+                </svg>
+                <figcaption><strong>A snow globe</strong>A tiny winter campus for your desk.</figcaption>
+              </figure>
+
+              <figure class="prize">
+                <svg viewBox="0 0 240 210" aria-hidden="true">
+                  <use href="#confetti"/>
+                  <g transform="rotate(9 120 104)">
+                    <path d="M98 89A35 35 0 1 1 142 89L176 81C199 76 204 108 183 113L144 121L165 161C177 185 146 197 134 177L120 152L106 177C94 197 63 185 75 161L96 121L57 113C36 108 41 76 64 81Z" fill="#c67938" stroke="#924723" stroke-width="5" stroke-linejoin="round"/>
+                    <g fill="#492738"><circle cx="108" cy="54" r="4"/><circle cx="132" cy="54" r="4"/></g>
+                    <path d="M108 67Q120 79 132 67M70 84l4 8-9 6 6 7-6 7M170 84l-4 8 9 6-6 7 6 7M81 151l10 1 1 7 10-1 3 9M159 151l-10 1-1 7-10-1-3 9"
+                          fill="none" stroke="#fff7e9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path fill="var(--berry)" d="M120 93Q93 74 100 102Q102 108 120 98Q146 115 140 89Q139 81 120 93"/>
+                    <circle cx="120" cy="96" r="6" fill="#e73459"/>
+                    <circle cx="120" cy="115" r="6" fill="url(#gold)"/>
+                    <circle cx="120" cy="134" r="6" fill="#ad1e48"/>
+                  </g>
+                </svg>
+                <figcaption><strong>A gingerbread cookie</strong>Fresh from the North Pole bakery.</figcaption>
+              </figure>
+
+              <figure class="prize">
+                <svg viewBox="0 0 240 210" aria-hidden="true">
+                  <use href="#confetti"/>
+                  <g id="mitten" transform="rotate(-18 82 125)">
+                    <path fill="var(--berry)" d="M54 151V81A30 30 0 0 1 114 81V98C129 76 145 93 132 111L111 141V151Z"/>
+                    <path fill="#d53558" d="M54 137V81Q54 56 80 51Q101 56 101 83V137Z"/>
+                    <path d="M54 120L64 127L74 120L84 127L94 120L104 127L114 120" fill="none" stroke="#ffcd5b" stroke-width="4"/>
+                    <use href="#flake" color="white" transform="translate(83 92) scale(.22)"/>
+                    <rect x="49" y="142" width="67" height="26" rx="10" fill="#fffaf4" stroke="#b6cde5" stroke-width="2"/>
+                    <path d="M63 147V162M76 147V162M89 147V162M102 147V162" stroke="#cadff5" stroke-width="4"/>
+                  </g>
+                  <use href="#mitten" transform="translate(246 17) scale(-1 1)"/>
+                </svg>
+                <figcaption><strong>Woolly mittens</strong>For the walk home on a frosty evening.</figcaption>
+              </figure>
+
+              <figure class="prize">
+                <svg viewBox="0 0 240 210" aria-hidden="true">
+                  <use href="#confetti"/>
+                  <g fill="#b56c3c">
+                    <circle cx="78" cy="52" r="22"/><circle cx="162" cy="52" r="22"/>
+                    <ellipse cx="120" cy="138" rx="46" ry="47"/>
+                    <ellipse cx="80" cy="130" rx="20" ry="32" transform="rotate(35 80 130)"/>
+                    <ellipse cx="160" cy="130" rx="20" ry="32" transform="rotate(-35 160 130)"/>
+                  </g>
+                  <g fill="#fbd19b">
+                    <circle cx="78" cy="52" r="12"/><circle cx="162" cy="52" r="12"/>
+                    <ellipse cx="120" cy="146" rx="28" ry="31"/>
+                  </g>
+                  <path fill="var(--berry)" d="M143 110Q139 140 148 159L170 150L154 106Z"/>
+                  <rect x="79" y="99" width="82" height="22" rx="11" fill="#d33254"/>
+                  <ellipse cx="120" cy="73" rx="52" ry="45" fill="#d28c50"/>
+                  <ellipse cx="120" cy="92" rx="25" ry="18" fill="#ffdab0"/>
+                  <g fill="#3b2534">
+                    <circle cx="99" cy="70" r="5"/><circle cx="141" cy="70" r="5"/>
+                    <ellipse cx="120" cy="86" rx="9" ry="6"/>
+                    <path d="M120 90V96M110 94Q120 103 130 94" stroke="#3b2534" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <g fill="#ffd09d" stroke="#c47f47" stroke-width="10">
+                    <ellipse cx="85" cy="165" rx="19" ry="21"/><ellipse cx="155" cy="165" rx="19" ry="21"/>
+                  </g>
+                </svg>
+                <figcaption><strong>A Christmas teddy</strong>Your new late-night coding buddy.</figcaption>
+              </figure>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
